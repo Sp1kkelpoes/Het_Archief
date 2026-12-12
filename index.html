@@ -1,21 +1,217 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Website</title>
-    <style>
-        body {
-            background: #111;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 80px 20px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE LARS WEBSITE</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: repeating-linear-gradient(
+        45deg, #ff00ff, #ff00ff 20px,
+        #00ffff 20px, #00ffff 40px
+    );
+    font-family: Comic Sans MS, cursive;
+    text-align: center;
+    overflow-x: hidden;
+    animation: background 3s infinite linear;
+}
+
+@keyframes background {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+}
+
+h1 {
+    font-size: clamp(35px, 8vw, 75px);
+    color: yellow;
+    text-shadow: 5px 5px red, -5px -5px blue;
+    animation: wobble .5s infinite;
+}
+
+@keyframes wobble {
+    0%,100% { transform: rotate(-3deg) scale(1); }
+    50% { transform: rotate(3deg) scale(1.08); }
+}
+
+.main-image {
+    width: min(80%, 600px);
+    border: 12px ridge yellow;
+    animation: bounce 1s infinite alternate;
+    box-shadow: 0 0 40px red;
+}
+
+@keyframes bounce {
+    from { transform: translateY(0) rotate(-4deg); }
+    to { transform: translateY(-30px) rotate(4deg); }
+}
+
+button {
+    background: red;
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+    padding: 20px;
+    border: 5px dashed yellow;
+    cursor: pointer;
+    margin: 20px;
+    animation: wobble .3s infinite;
+}
+
+button:hover {
+    background: blue;
+    transform: scale(1.3);
+}
+
+#message {
+    font-size: 35px;
+    color: yellow;
+    text-shadow: 3px 3px black;
+}
+
+.floating {
+    position: fixed;
+    pointer-events: none;
+    font-size: 35px;
+    animation: float 4s linear forwards;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh) rotate(0deg); }
+    to { transform: translateY(-100px) rotate(720deg); }
+}
+
+body.chaos {
+    animation: shake .08s infinite;
+}
+
+@keyframes shake {
+    0% { transform: translate(3px, 2px); }
+    50% { transform: translate(-3px, -2px); }
+    100% { transform: translate(2px, -3px); }
+}
+</style>
 </head>
+
 <body>
-    <h1>Our Website</h1>
-    <p>Made by me and my friend.</p>
+
+<h1>WELCOME TO THE LARS WEBSITE</h1>
+
+<h2>THE INTERNET WAS A MISTAKE</h2>
+
+<img class="main-image"
+src="https://i.ytimg.com/vi/86eOy-t10Ps/hq2.jpg"
+alt="The legendary image">
+
+<div>
+    <button onclick="chaos()">ACTIVATE MAXIMUM CHAOS</button>
+    <button onclick="toggleSound()">TOGGLE SOUND</button>
+</div>
+
+<p id="message">Awaiting stupidity...</p>
+
+<script>
+let soundEnabled = true;
+let audioContext;
+
+function playSound(freq = 300, duration = 0.15) {
+    if (!soundEnabled) return;
+
+    audioContext ??= new
+        (window.AudioContext || window.webkitAudioContext)();
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "square";
+    oscillator.frequency.value = freq;
+
+    gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001, audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("message").textContent =
+        soundEnabled ? "SOUND ENABLED 🔊" : "SOUND DISABLED 🔇";
+    playSound(500);
+}
+
+const messages = [
+    "LARS HAS ENTERED THE BUILDING",
+    "SYSTEM FAILURE 💀",
+    "WHY IS EVERYTHING MOVING",
+    "WINDOWS HAS STOPPED WORKING",
+    "POEP DETECTED",
+    "THE WEBSITE IS SENTIENT",
+    "CALL THE INTERNET POLICE",
+    "100% CERTIFIED BRAINROT"
+];
+
+function chaos() {
+    document.body.classList.add("chaos");
+
+    const message = messages[
+        Math.floor(Math.random() * messages.length)
+    ];
+
+    document.getElementById("message").textContent = message;
+
+    playSound(150 + Math.random() * 1000, 0.3);
+
+    for (let i = 0; i < 25; i++) {
+        spawnEmoji();
+    }
+
+    setTimeout(() => {
+        document.body.classList.remove("chaos");
+    }, 3000);
+}
+
+function spawnEmoji() {
+    const emojis = ["💀", "😭", "🍌", "💩", "🗿", "🔥"];
+
+    const el = document.createElement("div");
+    el.className = "floating";
+    el.textContent = emojis[
+        Math.floor(Math.random() * emojis.length)
+    ];
+
+    el.style.left = Math.random() * 100 + "vw";
+
+    document.body.appendChild(el);
+
+    setTimeout(() => el.remove(), 4000);
+}
+
+// Random background nonsense
+setInterval(() => {
+    spawnEmoji();
+}, 700);
+
+setInterval(() => {
+    document.getElementById("message").textContent =
+        messages[Math.floor(Math.random() * messages.length)];
+}, 5000);
+</script>
+
 </body>
 </html>
