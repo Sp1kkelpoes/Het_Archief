@@ -7,25 +7,23 @@
 <title>THE LARS WEBSITE</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
+    min-height: 100vh;
     background: repeating-linear-gradient(
         45deg, #ff00ff, #ff00ff 20px,
         #00ffff 20px, #00ffff 40px
     );
-    font-family: Comic Sans MS, cursive;
+    font-family: "Comic Sans MS", cursive;
     text-align: center;
     overflow-x: hidden;
-    animation: background 3s infinite linear;
+    animation: hue 12s linear infinite;
 }
 
-@keyframes background {
-    0% { filter: hue-rotate(0deg); }
-    100% { filter: hue-rotate(360deg); }
+@keyframes hue {
+    to { filter: hue-rotate(360deg); }
 }
 
 h1 {
@@ -49,36 +47,47 @@ h1 {
 
 @keyframes bounce {
     from { transform: translateY(0) rotate(-4deg); }
-    to { transform: translateY(-30px) rotate(4deg); }
+    to { transform: translateY(-20px) rotate(4deg); }
 }
 
 button {
     background: red;
     color: white;
-    font-size: 25px;
+    font-size: 16px;
     font-weight: bold;
-    padding: 20px;
-    border: 5px dashed yellow;
+    padding: 12px 18px;
+    border: 3px dashed yellow;
     cursor: pointer;
-    margin: 20px;
-    animation: wobble .3s infinite;
+    margin: 6px;
 }
 
 button:hover {
     background: blue;
-    transform: scale(1.3);
+    transform: scale(1.08);
 }
 
 #message {
-    font-size: 35px;
+    font-size: 28px;
     color: yellow;
     text-shadow: 3px 3px black;
+    min-height: 40px;
+}
+
+body.chaos {
+    animation: shake .08s infinite;
+}
+
+@keyframes shake {
+    0% { transform: translate(3px,2px); }
+    50% { transform: translate(-3px,-2px); }
+    100% { transform: translate(2px,-3px); }
 }
 
 .floating {
     position: fixed;
     pointer-events: none;
     font-size: 35px;
+    z-index: 999;
     animation: float 4s linear forwards;
 }
 
@@ -87,14 +96,103 @@ button:hover {
     to { transform: translateY(-100px) rotate(720deg); }
 }
 
-body.chaos {
-    animation: shake .08s infinite;
+/* MUSIC PLAYER */
+
+.music-player {
+    background: #171717;
+    color: white;
+    max-width: 600px;
+    width: 94%;
+    margin: 50px auto;
+    padding: 25px;
+    border: 4px solid #ff00ff;
+    border-radius: 20px;
+    box-shadow: 0 0 30px #ff00ff;
+    font-family: Arial, sans-serif;
 }
 
-@keyframes shake {
-    0% { transform: translate(3px, 2px); }
-    50% { transform: translate(-3px, -2px); }
-    100% { transform: translate(2px, -3px); }
+.music-player h2 {
+    color: #ff55ff;
+}
+
+#cover {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 15px;
+    border: 3px solid #ff00ff;
+    animation: pulse 2s infinite alternate;
+}
+
+@keyframes pulse {
+    to { box-shadow: 0 0 25px #ff00ff; }
+}
+
+#track-name {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 20px;
+    overflow-wrap: anywhere;
+}
+
+.music-player input[type=range] {
+    width: 90%;
+    accent-color: #ff00ff;
+    cursor: pointer;
+}
+
+.time {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 5%;
+    font-size: 13px;
+}
+
+.controls button {
+    font-size: 23px;
+    padding: 12px 18px;
+    border-radius: 10px;
+}
+
+#playlist {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 15px;
+}
+
+#playlist button {
+    display: block;
+    width: 100%;
+    margin: 5px 0;
+    background: #292929;
+    color: white;
+    border: 1px solid #ff00ff;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+#playlist button.active {
+    background: #8b008b;
+    border-color: yellow;
+}
+
+#status {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.player-options {
+    margin: 15px;
+}
+
+.player-options label {
+    margin: 8px;
+}
+
+footer {
+    color: yellow;
+    padding: 30px;
+    text-shadow: 2px 2px black;
 }
 </style>
 </head>
@@ -102,29 +200,439 @@ body.chaos {
 <body>
 
 <h1>WELCOME TO THE LARS WEBSITE</h1>
-
 <h2>THE INTERNET WAS A MISTAKE</h2>
 
 <img class="main-image"
 src="https://i.ytimg.com/vi/86eOy-t10Ps/hq2.jpg"
 alt="The legendary image">
 
-<div>
-    <button onclick="chaos()">ACTIVATE MAXIMUM CHAOS</button>
-    <button onclick="toggleSound()">TOGGLE SOUND</button>
-</div>
+<br>
+
+<button onclick="chaos()">ACTIVATE MAXIMUM CHAOS</button>
+<button onclick="toggleSound()">TOGGLE SOUND</button>
 
 <p id="message">Awaiting stupidity...</p>
 
+<!-- AUTOMATIC MUSIC LIBRARY -->
+
+<div class="music-player">
+
+    <h2>🎵 LARS MUSIC PLAYER 🎵</h2>
+
+    <img id="cover"
+    src="https://i.ytimg.com/vi/86eOy-t10Ps/hq2.jpg"
+    alt="Album artwork">
+
+    <div id="track-name">No song selected</div>
+
+    <audio id="audio" preload="metadata"></audio>
+
+    <input id="seek" type="range"
+    min="0" max="100" value="0">
+
+    <div class="time">
+        <span id="current">0:00</span>
+        <span id="duration">0:00</span>
+    </div>
+
+    <div class="controls">
+        <button onclick="previous()">⏮</button>
+        <button onclick="togglePlay()" id="play">▶</button>
+        <button onclick="next()">⏭</button>
+    </div>
+
+    <p>🔊 VOLUME</p>
+    <input id="volume" type="range"
+    min="0" max="1" step="0.01" value="0.7">
+
+    <div class="player-options">
+        <label>
+            <input type="checkbox" id="shuffle">
+            Shuffle
+        </label>
+
+        <label>
+            <input type="checkbox" id="repeat">
+            Repeat
+        </label>
+    </div>
+
+    <h3>YOUR MUSIC LIBRARY</h3>
+
+    <p id="status">Loading music library...</p>
+
+    <button onclick="loadLibrary()">↻ REFRESH LIBRARY</button>
+
+    <div id="playlist"></div>
+
+</div>
+
+<footer>
+    CREATED BY LARS & FRIENDS 💀
+    <br>
+    AUTOMATICALLY POWERED BY GITHUB
+</footer>
+
 <script>
+
+/* =================================
+   REPOSITORY CONFIGURATION
+================================= */
+
+// Automatically detects a standard GitHub Pages URL.
+// Example: username.github.io/our-website/
+
+const pathParts = location.pathname.split("/").filter(Boolean);
+
+const OWNER = location.hostname.split(".")[0];
+
+const REPOSITORY = location.hostname.endsWith(".github.io")
+    ? (pathParts[0] || `${OWNER}.github.io`)
+    : "YOUR-REPOSITORY-NAME";
+
+const BRANCH = "main";
+const MUSIC_FOLDER = "music/";
+
+// Supported audio extensions
+const AUDIO_EXTENSIONS = [
+    "mp3", "wav", "ogg", "oga", "opus",
+    "flac", "m4a", "aac", "mp4",
+    "webm", "wma", "aiff", "aif"
+];
+
+
+/* =================================
+   MUSIC PLAYER
+================================= */
+
+const audio = document.getElementById("audio");
+const playlist = document.getElementById("playlist");
+const trackName = document.getElementById("track-name");
+const playButton = document.getElementById("play");
+const seek = document.getElementById("seek");
+
+let songs = [];
+let currentTrack = -1;
 let soundEnabled = true;
-let audioContext;
+let audioContext = null;
+let loading = false;
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+
+    const minutes = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+
+    return `${minutes}:${String(secs).padStart(2, "0")}`;
+}
+
+
+/* =================================
+   AUTOMATIC GITHUB MUSIC SCANNER
+================================= */
+
+async function loadLibrary() {
+
+    if (loading) return;
+
+    loading = true;
+
+    const status = document.getElementById("status");
+
+    status.textContent = "Scanning GitHub music folder...";
+
+    try {
+
+        const apiURL =
+            `https://api.github.com/repos/${OWNER}/${REPOSITORY}/git/trees/${BRANCH}?recursive=1`;
+
+        const response = await fetch(apiURL, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `GitHub API error: ${response.status}`
+            );
+        }
+
+        const data = await response.json();
+
+        if (data.truncated) {
+            throw new Error("Repository tree is too large to scan completely.");
+        }
+
+        const foundSongs = data.tree
+            .filter(file => {
+                if (file.type !== "blob") return false;
+
+                const filePath = file.path.toLowerCase();
+
+                if (!filePath.startsWith(MUSIC_FOLDER)) return false;
+
+                const extension = filePath.split(".").pop();
+
+                return AUDIO_EXTENSIONS.includes(extension);
+            })
+            .map(file => ({
+                name: file.path.split("/").pop(),
+                path: file.path,
+                url:
+                    `https://raw.githubusercontent.com/${OWNER}/${REPOSITORY}/${BRANCH}/` +
+                    file.path.split("/").map(encodeURIComponent).join("/")
+            }))
+            .sort((a, b) => a.path.localeCompare(b.path));
+
+        // Preserve the currently playing track if it still exists.
+        const oldSong = songs[currentTrack];
+
+        songs = foundSongs;
+
+        if (oldSong) {
+            const newIndex = songs.findIndex(
+                song => song.path === oldSong.path
+            );
+
+            if (newIndex !== -1) {
+                currentTrack = newIndex;
+            } else {
+                audio.pause();
+                audio.removeAttribute("src");
+                currentTrack = -1;
+                trackName.textContent = "Track removed from library";
+            }
+        }
+
+        renderPlaylist();
+
+        status.textContent =
+            `${songs.length} audio files found in GitHub music/`;
+
+        if (songs.length === 0) {
+            trackName.textContent = "No music found 💀";
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Could not load music: " + error.message;
+
+    } finally {
+        loading = false;
+    }
+}
+
+
+/* =================================
+   PLAYLIST
+================================= */
+
+function renderPlaylist() {
+
+    playlist.innerHTML = "";
+
+    if (songs.length === 0) {
+        playlist.textContent = "No songs found.";
+        return;
+    }
+
+    songs.forEach((song, index) => {
+
+        const button = document.createElement("button");
+
+        button.textContent = "🎵 " + song.path
+            .slice(MUSIC_FOLDER.length);
+
+        button.classList.toggle(
+            "active", index === currentTrack
+        );
+
+        button.onclick = () => loadSong(index, true);
+
+        playlist.appendChild(button);
+
+    });
+}
+
+
+/* =================================
+   TRACK LOADING
+================================= */
+
+function loadSong(index, autoplay = false) {
+
+    if (songs.length === 0 || !songs[index]) return;
+
+    currentTrack = index;
+
+    const song = songs[index];
+
+    audio.src = song.url;
+
+    trackName.textContent = song.name;
+
+    seek.value = 0;
+
+    document.getElementById("current").textContent = "0:00";
+    document.getElementById("duration").textContent = "0:00";
+
+    renderPlaylist();
+
+    if (autoplay) {
+
+        audio.play().catch(error => {
+            console.error(error);
+            trackName.textContent =
+                song.name + " (Playback failed)";
+        });
+
+    }
+
+    playSound(450, 0.1);
+}
+
+
+function togglePlay() {
+
+    if (songs.length === 0) return;
+
+    if (currentTrack === -1) {
+        loadSong(0);
+    }
+
+    if (audio.paused) {
+
+        audio.play().catch(console.error);
+
+    } else {
+
+        audio.pause();
+
+    }
+}
+
+
+function next() {
+
+    if (songs.length === 0) return;
+
+    if (document.getElementById("shuffle").checked) {
+
+        if (songs.length > 1) {
+
+            let random;
+
+            do {
+                random = Math.floor(Math.random() * songs.length);
+            } while (random === currentTrack);
+
+            currentTrack = random;
+
+        }
+
+    } else {
+
+        currentTrack = (currentTrack + 1) % songs.length;
+
+    }
+
+    loadSong(currentTrack, true);
+}
+
+
+function previous() {
+
+    if (songs.length === 0) return;
+
+    if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+    }
+
+    currentTrack =
+        (currentTrack - 1 + songs.length) % songs.length;
+
+    loadSong(currentTrack, true);
+}
+
+
+/* =================================
+   AUDIO EVENTS
+================================= */
+
+audio.addEventListener("play", () => {
+    playButton.textContent = "⏸";
+});
+
+audio.addEventListener("pause", () => {
+    playButton.textContent = "▶";
+});
+
+audio.addEventListener("timeupdate", () => {
+
+    seek.value = audio.duration
+        ? audio.currentTime / audio.duration * 100
+        : 0;
+
+    document.getElementById("current").textContent =
+        formatTime(audio.currentTime);
+
+});
+
+audio.addEventListener("loadedmetadata", () => {
+
+    document.getElementById("duration").textContent =
+        formatTime(audio.duration);
+
+});
+
+audio.addEventListener("ended", () => {
+
+    if (document.getElementById("repeat").checked) {
+
+        audio.currentTime = 0;
+        audio.play();
+
+    } else {
+
+        next();
+
+    }
+
+});
+
+audio.addEventListener("error", () => {
+    trackName.textContent = "Unable to play this audio file.";
+});
+
+seek.addEventListener("input", () => {
+
+    if (audio.duration) {
+        audio.currentTime = seek.value / 100 * audio.duration;
+    }
+
+});
+
+document.getElementById("volume").addEventListener("input", event => {
+
+    audio.volume = Number(event.target.value);
+
+});
+
+
+/* =================================
+   CHAOS SOUND EFFECTS
+================================= */
 
 function playSound(freq = 300, duration = 0.15) {
+
     if (!soundEnabled) return;
 
-    audioContext ??= new
-        (window.AudioContext || window.webkitAudioContext)();
+    audioContext ??= new (
+        window.AudioContext || window.webkitAudioContext
+    )();
 
     if (audioContext.state === "suspended") {
         audioContext.resume();
@@ -136,9 +644,11 @@ function playSound(freq = 300, duration = 0.15) {
     oscillator.type = "square";
     oscillator.frequency.value = freq;
 
-    gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+    gain.gain.setValueAtTime(0.06, audioContext.currentTime);
+
     gain.gain.exponentialRampToValueAtTime(
-        0.001, audioContext.currentTime + duration
+        0.001,
+        audioContext.currentTime + duration
     );
 
     oscillator.connect(gain);
@@ -146,14 +656,24 @@ function playSound(freq = 300, duration = 0.15) {
 
     oscillator.start();
     oscillator.stop(audioContext.currentTime + duration);
+
 }
 
 function toggleSound() {
+
     soundEnabled = !soundEnabled;
+
     document.getElementById("message").textContent =
         soundEnabled ? "SOUND ENABLED 🔊" : "SOUND DISABLED 🔇";
-    playSound(500);
+
+    if (soundEnabled) playSound(500);
+
 }
+
+
+/* =================================
+   RANDOM WEBSITE CHAOS
+================================= */
 
 const messages = [
     "LARS HAS ENTERED THE BUILDING",
@@ -167,13 +687,11 @@ const messages = [
 ];
 
 function chaos() {
+
     document.body.classList.add("chaos");
 
-    const message = messages[
-        Math.floor(Math.random() * messages.length)
-    ];
-
-    document.getElementById("message").textContent = message;
+    document.getElementById("message").textContent =
+        messages[Math.floor(Math.random() * messages.length)];
 
     playSound(150 + Math.random() * 1000, 0.3);
 
@@ -184,33 +702,50 @@ function chaos() {
     setTimeout(() => {
         document.body.classList.remove("chaos");
     }, 3000);
+
 }
 
 function spawnEmoji() {
+
     const emojis = ["💀", "😭", "🍌", "💩", "🗿", "🔥"];
 
-    const el = document.createElement("div");
-    el.className = "floating";
-    el.textContent = emojis[
-        Math.floor(Math.random() * emojis.length)
-    ];
+    const element = document.createElement("div");
 
-    el.style.left = Math.random() * 100 + "vw";
+    element.className = "floating";
 
-    document.body.appendChild(el);
+    element.textContent =
+        emojis[Math.floor(Math.random() * emojis.length)];
 
-    setTimeout(() => el.remove(), 4000);
+    element.style.left = Math.random() * 100 + "vw";
+
+    document.body.appendChild(element);
+
+    setTimeout(() => element.remove(), 4000);
+
 }
 
-// Random background nonsense
-setInterval(() => {
-    spawnEmoji();
-}, 700);
+setInterval(spawnEmoji, 1200);
 
 setInterval(() => {
+
     document.getElementById("message").textContent =
         messages[Math.floor(Math.random() * messages.length)];
-}, 5000);
+
+}, 6000);
+
+
+/* =================================
+   STARTUP + AUTOMATIC REFRESH
+================================= */
+
+audio.volume = 0.7;
+
+// Find music immediately.
+loadLibrary();
+
+// Check GitHub for newly uploaded or deleted songs every minute.
+setInterval(loadLibrary, 60000);
+
 </script>
 
 </body>
